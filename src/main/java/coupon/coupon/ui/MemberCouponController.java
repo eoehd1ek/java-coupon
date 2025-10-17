@@ -2,6 +2,7 @@ package coupon.coupon.ui;
 
 import static java.util.stream.Collectors.toList;
 
+import coupon.coupon.domain.MemberCoupon;
 import coupon.coupon.service.CouponIssuer;
 import coupon.coupon.service.MemberCouponService;
 import coupon.coupon.ui.dto.IssueCouponRequest;
@@ -30,7 +31,9 @@ public class MemberCouponController {
 
     @PostMapping
     public Long issueCoupon(@RequestBody IssueCouponRequest request) {
-        return couponIssuer.issueCoupon(request.couponId(), request.memberId()).getId();
+        final MemberCoupon memberCoupon = couponIssuer.issueCoupon(request.couponId(), request.memberId());
+        couponIssuer.이슈이벤트발급기(request.couponId(), request.memberId(), memberCoupon);
+        return memberCoupon.getId();
     }
 
     @GetMapping("/by-member-id")
@@ -45,7 +48,11 @@ public class MemberCouponController {
         if (!memberCouponId.equals(useCouponRequest.memberCouponId())) {
             throw new IllegalArgumentException("잘못된 쿠폰 번호입니다.");
         }
-        memberCouponService.useCoupon(useCouponRequest.memberId(), useCouponRequest.memberCouponId());
+        memberCouponService.useCoupon(useCouponRequest.memberId(),
+                useCouponRequest.memberCouponId());
+        synchronized (this) {
+            memberCouponService.이벤트발행(memberCouponId);
+        }
     }
 }
 

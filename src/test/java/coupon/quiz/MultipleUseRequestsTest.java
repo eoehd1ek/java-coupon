@@ -1,10 +1,12 @@
 package coupon.quiz;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static coupon.quiz.QuizHelper.getCoupon;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import io.restassured.RestAssured;
 import io.restassured.response.Response;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -65,6 +67,7 @@ public class MultipleUseRequestsTest {
 
         Thread.sleep(1000L);    // 스레드에 실행 요청 후 1초간 대기한 후 요청을 시작하도록 변경한다.
         requestStart.set(true);
+//        Thread.sleep(1000000L);
 
         executorService.shutdown();
         executorService.awaitTermination(30, TimeUnit.SECONDS);
@@ -81,8 +84,9 @@ public class MultipleUseRequestsTest {
         while (requestStart.get() == false) {
             // 요청을 시작하기 전까지 대기한다.
         }
-
-        for (Long memberCouponId : MEMBER_COUPON_IDS) {
+        final ArrayList<Long> ids = new ArrayList<>(MEMBER_COUPON_IDS);
+        Collections.shuffle(ids);
+        for (Long memberCouponId : ids) {
             String requestBody = "{ \"memberCouponId\": " + memberCouponId + ", \"memberId\": " + MEMBER_ID + " }";
             Response response = RestAssured.given()
                     .header(HttpHeaders.CONTENT_TYPE, ContentType.APPLICATION_JSON.getMimeType())

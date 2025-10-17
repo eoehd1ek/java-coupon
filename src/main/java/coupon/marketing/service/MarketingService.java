@@ -15,7 +15,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Slf4j
 @Service
-@Transactional
 public class MarketingService extends MemberCouponObserverAdapter {
 
     private final MonthlyMemberBenefitRepository monthlyMemberBenefitRepository;
@@ -49,7 +48,6 @@ public class MarketingService extends MemberCouponObserverAdapter {
                 .orElse(MonthlyMemberBenefit.create(memberCoupon.getMemberId(), usedYear, usedMonth));
         monthlyMemberBenefit.increaseCouponDiscountAmount(memberCoupon.getCoupon().getDiscountAmount());
         monthlyMemberBenefitRepository.save(monthlyMemberBenefit);
-
         log.info("[쿠폰 사용 이벤트] 쿠폰 사용 금액을 반영했습니다. memberCouponId: {}", memberCouponId);
     }
 

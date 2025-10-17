@@ -41,7 +41,7 @@ public class MemberCouponService {
     @Transactional
     public void useCoupon(Long memberId, Long memberCouponId) {
         Member member = memberService.getMember(memberId);
-        MemberCoupon memberCoupon = memberCouponRepository.findById(memberCouponId)
+        MemberCoupon memberCoupon = memberCouponRepository.findByIdWithCoupon(memberCouponId)
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 회원 쿠폰입니다. memberCouponId: " + memberCouponId));
         if (!Objects.equals(memberCoupon.getMemberId(), member.getId())) {
             throw new IllegalArgumentException(
@@ -49,7 +49,11 @@ public class MemberCouponService {
         }
 
         memberCoupon.use();
-        observers.forEach(observer -> observer.onUse(memberCoupon.getId()));
+    }
+
+    @Transactional
+    public void 이벤트발행(final Long memberCouponId) {
+        observers.forEach(observer -> observer.onUse(memberCouponId));
     }
 
     @Transactional(readOnly = true)
