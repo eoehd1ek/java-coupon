@@ -2,9 +2,12 @@ package coupon.coupon.repository;
 
 import coupon.coupon.domain.Coupon;
 import coupon.coupon.domain.CouponStatus;
+import jakarta.persistence.LockModeType;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -14,6 +17,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Repository
 @Transactional
 public interface CouponRepository extends JpaRepository<Coupon, Long> {
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<Coupon> findById(Long id);
 
     List<Coupon> findAllByIssuableAndCouponStatusAndIssueStartedAtLessThanAndIssueEndedAtGreaterThan(boolean issuable,
                                                                                                      CouponStatus couponStatus,

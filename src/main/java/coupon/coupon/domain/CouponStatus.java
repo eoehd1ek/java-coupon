@@ -14,3 +14,9 @@ public enum CouponStatus {
         return this == PREPARING || this == DISCARDED;
     }
 }
+
+/*
+Total request count: 1159
+Total elapsed time: 20077ms
+Average elapsed time: 17ms
+ */
